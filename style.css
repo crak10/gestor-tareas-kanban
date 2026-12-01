@@ -1,0 +1,194 @@
+/* ============================================================
+   VARIABLES GLOBALES Y RESETEO BÁSICO
+   ============================================================ */
+:root {
+  /* Colores base */
+  --bg-body: #f4f5f7;         /* Fondo gris claro general */
+  --bg-card: #ffffff;         /* Fondo de las tarjetas */
+  --text-main: #333333;       /* Color de texto principal */
+  --text-muted: #6c757d;      /* Color de texto secundario */
+
+  /* Colores de las columnas (suaves) */
+  --col-pendiente-bg: #e2e3e5;    /* Gris suave */
+  --col-pendiente-head: #5c636a;
+  
+  --col-progreso-bg: #cfe2ff;     /* Azul suave */
+  --col-progreso-head: #084298;
+  
+  --col-completado-bg: #d1e7dd;   /* Verde suave */
+  --col-completado-head: #0f5132;
+
+  /* Sombras */
+  --shadow-sm: 0 2px 4px rgba(0,0,0,0.05);
+  --shadow-md: 0 4px 8px rgba(0,0,0,0.1);
+  --shadow-drag: 0 10px 20px rgba(0,0,0,0.2);
+}
+
+body {
+  background-color: var(--bg-body);
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  color: var(--text-main);
+  min-height: 100vh;
+}
+
+/* ============================================================
+   BARRA SUPERIOR (NAVBAR)
+   ============================================================ */
+.app-navbar {
+  background-color: #ffffff;
+  border-bottom: 1px solid #e0e0e0;
+}
+
+/* ============================================================
+   TABLERO Y COLUMNAS
+   ============================================================ */
+.board-container {
+  padding: 2rem 1rem;
+}
+
+/* Estilo base de cada columna */
+.column {
+  border-radius: 12px;
+  padding: 1rem;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  /* Altura mínima para que se vea como un tablero incluso vacío */
+  min-height: 65vh; 
+}
+
+/* Colores específicos por columna */
+.column--pendiente { background-color: var(--col-pendiente-bg); }
+.column--progreso  { background-color: var(--col-progreso-bg); }
+.column--completado{ background-color: var(--col-completado-bg); }
+
+/* Cabecera de la columna (Título y contador) */
+.column__header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 2px solid rgba(0,0,0,0.05);
+}
+
+.column__title {
+  font-size: 1.1rem;
+  font-weight: 600;
+  margin: 0;
+}
+
+.column--pendiente .column__title { color: var(--col-pendiente-head); }
+.column--progreso .column__title  { color: var(--col-progreso-head); }
+.column--completado .column__title{ color: var(--col-completado-head); }
+
+/* Contador de tareas */
+.column__count {
+  background-color: rgba(255, 255, 255, 0.7);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  padding: 0.3em 0.6em;
+  border-radius: 20px;
+  border: 1px solid rgba(0,0,0,0.1);
+}
+
+/* Zona donde se sueltan las tarjetas */
+.column__tasks {
+  flex-grow: 1;
+  min-height: 150px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem; /* Espacio entre tarjetas */
+  /* Transición suave cuando la columna se ilumina al arrastrar */
+  transition: background-color 0.2s ease-in-out, border 0.2s ease-in-out;
+  border-radius: 8px;
+  border: 2px dashed transparent; /* Borde invisible por defecto */
+}
+
+/* ============================================================
+   ESTADO DE ARRASTRE (Drag & Drop)
+   ============================================================ */
+/* Cuando una tarjeta entra en la columna */
+.column__tasks.drag-over {
+  background-color: rgba(255, 255, 255, 0.4);
+  border: 2px dashed rgba(0,0,0,0.2);
+}
+
+/* ============================================================
+   TARJETAS (TASK CARDS)
+   ============================================================ */
+.task-card {
+  background-color: var(--bg-card);
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: var(--shadow-sm);
+  cursor: grab; /* Cursor de "agarrar" */
+  border-left: 4px solid transparent;
+  transition: transform 0.2s, box-shadow 0.2s;
+  /* Evita que el texto se seleccione al arrastrar rápido */
+  user-select: none; 
+}
+
+/* Efecto al pasar el mouse por encima de la tarjeta */
+.task-card:hover {
+  box-shadow: var(--shadow-md);
+  transform: translateY(-2px);
+}
+
+/* Colores del borde izquierdo según la columna donde esté */
+.column--pendiente .task-card { border-left-color: var(--col-pendiente-head); }
+.column--progreso .task-card  { border-left-color: var(--col-progreso-head); }
+.column--completado .task-card{ border-left-color: var(--col-completado-head); }
+
+/* Efecto visual CUANDO SE ESTÁ ARRASTRANDO la tarjeta */
+.task-card.dragging {
+  opacity: 0.5;
+  transform: rotate(2deg) scale(1.02); /* Ligera rotación y aumento de tamaño */
+  box-shadow: var(--shadow-drag);
+  cursor: grabbing; /* Cursor de "agarrando" */
+}
+
+/* Textos dentro de la tarjeta */
+.task-card__title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.4rem;
+  line-height: 1.3;
+}
+
+.task-card__desc {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  margin-bottom: 0.8rem;
+  white-space: pre-wrap; /* Respeta los saltos de línea del textarea */
+}
+
+/* Botonera de la tarjeta */
+.task-card__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  opacity: 0.7; /* Un poco transparentes por defecto */
+  transition: opacity 0.2s;
+}
+
+.task-card:hover .task-card__actions {
+  opacity: 1; /* Se vuelven opacos al hacer hover en la tarjeta */
+}
+
+/* Botones de editar y eliminar */
+.task-card__actions .btn {
+  padding: 0.2rem 0.5rem;
+  font-size: 0.85rem;
+  border-radius: 6px;
+}
+
+/* ============================================================
+   RESPONSIVE (Ajustes para móvil)
+   ============================================================ */
+@media (max-width: 991.98px) {
+  .column {
+    min-height: auto; /* En móvil no necesitamos tanta altura vacía */
+    margin-bottom: 1.5rem;
+  }
+}

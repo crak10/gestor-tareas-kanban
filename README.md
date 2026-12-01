@@ -28,5 +28,6 @@ Aplicación web para organizar tareas bajo el método Kanban (estilo Trello). Pe
 ```bash
 git clone https://github.com/crak10/gestor-tareas-kanban
 
----
+
+
 *Desarrollado por Luighy (Crak_10) como proyecto de portafolio.*
